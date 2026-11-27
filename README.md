@@ -71,7 +71,7 @@ pipx install "cleanmsg[fast]"      # or: uv tool install "cleanmsg[fast]"
 which makes rewriting large repos much faster. Without it, `cleanmsg` falls back to
 the `git filter-branch` command that ships with git. Both give the same result.
 
-Needs Python 3.9+ and git. It installs both a `cleanmsg` command and `git cleanmsg`.
+Needs Python 3.10+ and git. It installs both a `cleanmsg` command and `git cleanmsg`.
 
 From source:
 
