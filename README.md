@@ -19,8 +19,6 @@ will change first, keeps a backup, and can force-push the result to GitHub.
 It works for any text, too: `WIP`, `[skip ci]`, a ticket number, a typo you
 repeated in 40 commits.
 
-> [Ελληνικά](README.el.md)
-
 ## Example
 
 ```console
