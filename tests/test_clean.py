@@ -90,6 +90,40 @@ class TestAI:
     def test_leaves_humans_and_normal_text(self, msg):
         assert clean(f"Subject\n\n{msg}", ai=True) == f"Subject\n\n{msg}"
 
+    # Some AI tools share a name with real people. A person with that name
+    # must be kept; only the tool's own trailer goes.
+    @pytest.mark.parametrize("line", [
+        "Co-authored-by: Claude",
+        "Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>",
+        "Co-authored-by: Devin AI <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+        "Co-authored-by: Jules <161369871+google-labs-jules[bot]@users.noreply.github.com>",
+        "Co-authored-by: gemini-code-assist[bot] "
+        "<176961590+gemini-code-assist[bot]@users.noreply.github.com>",
+        "Co-authored-by: Gemini 2.5 Pro <noreply@google.com>",
+        "Co-authored-by: Gemini CLI <gemini-cli@example.com>",
+    ])
+    def test_removes_ai_tools_with_human_names(self, line):
+        msg = f"Add login form\n\n{line}\n"
+        assert clean(msg, ai=True) == "Add login form\n"
+
+    @pytest.mark.parametrize("line", [
+        "Co-authored-by: Devin Smith <devin@acme.com>",
+        "Co-authored-by: Devin <12345+devin@users.noreply.github.com>",
+        "Co-authored-by: Devin Aiken <devin@acme.com>",
+        "Co-authored-by: Jules Verne <jules@acme.com>",
+        "Co-authored-by: Jules Proulx <jules@acme.com>",
+        "Co-authored-by: Gemini Lee <gemini@acme.com>",
+        "Co-authored-by: Claude Monet <claude@acme.com>",
+        "Co-authored-by: Claude <claude@users.noreply.github.com>",
+        "Co-authored-by: Junie Moon <junie@acme.com>",
+        "Co-authored-by: Jane Doe <jane@anthropic.com>",
+        "Co-authored-by: Sam Abbot <abbot@openai.com>",
+        "Co-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+    ])
+    def test_keeps_people_who_share_a_tool_name(self, line):
+        msg = f"Add login form\n\n{line}\n"
+        assert clean(msg, ai=True) == msg
+
     def test_keeps_other_trailers(self):
         msg = ("Fix\n\nCo-authored-by: Jane <jane@example.com>\n"
                "Co-Authored-By: Claude <noreply@anthropic.com>\n")
